@@ -1,5 +1,11 @@
 app := "build/TakaThere.app"
 
+# the apple developer team every build is signed for
+export TAKA_TEAM := env("TAKA_TEAM", "73H669GA5T")
+
+# notarytool keychain profile, created once with xcrun notarytool store-credentials
+notary := env("TAKA_NOTARY", "takathere")
+
 # list recipes
 default:
     @just --list
@@ -12,20 +18,9 @@ dev:
 test:
     swift test
 
-# build a release .app into build/
+# build build/TakaThere.app, signed with Apple Development
 bundle:
-    swift build -c release --arch arm64 --arch x86_64
-    rm -rf {{app}} build/AppIcon.iconset
-    mkdir -p {{app}}/Contents/MacOS {{app}}/Contents/Resources build/AppIcon.iconset
-    cp "$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/TakaThere" {{app}}/Contents/MacOS/
-    cp Resources/Info.plist {{app}}/Contents/
-    for size in 16 32 128 256 512; do \
-        sips -s format png -z $size $size assets/icon.svg --out build/AppIcon.iconset/icon_${size}x${size}.png >/dev/null; \
-        sips -s format png -z $((size * 2)) $((size * 2)) assets/icon.svg --out build/AppIcon.iconset/icon_${size}x${size}@2x.png >/dev/null; \
-    done
-    iconutil -c icns build/AppIcon.iconset -o {{app}}/Contents/Resources/AppIcon.icns
-    codesign --force --sign - {{app}}
-    @echo "built {{app}}"
+    scripts/bundle.sh dev
 
 # bundle, copy to /Applications and open it
 install: bundle
@@ -33,3 +28,17 @@ install: bundle
     rm -rf /Applications/TakaThere.app
     cp -R {{app}} /Applications/
     open /Applications/TakaThere.app
+
+# sign with Developer ID, notarize and zip, for direct downloads
+release:
+    scripts/bundle.sh developer-id
+    ditto -c -k --keepParent {{app}} build/TakaThere.zip
+    xcrun notarytool submit build/TakaThere.zip --keychain-profile {{notary}} --wait
+    xcrun stapler staple {{app}}
+    rm build/TakaThere.zip
+    ditto -c -k --keepParent {{app}} build/TakaThere.zip
+    @echo "notarized build/TakaThere.zip"
+
+# sign for the mac app store and package build/TakaThere.pkg
+appstore:
+    scripts/bundle.sh app-store
