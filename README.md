@@ -8,6 +8,7 @@ Your [TakaWeb](https://github.com/danfq/TakaWeb) coding stats, live in the macOS
 
 [![macOS](https://img.shields.io/badge/macOS-14%2B-0d1117?style=flat-square&logo=apple&logoColor=white)](#requirements)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white)](Package.swift)
+[![License](https://img.shields.io/github/license/danfq/takathere?style=flat-square&color=2ea043)](LICENSE)
 
 </div>
 
@@ -55,8 +56,11 @@ TakaThere sits next to your clock and shows how much you have coded today. Click
 
 - Your TakaWeb address is kept in the app's preferences, and the token in your login keychain. Neither ever leaves your Mac, except to reach your own server. See the [privacy policy](PRIVACY.md).
 - Days start at midnight in your Mac's time zone.
-- TakaThere is in **English only** for now.
 
 ## Learn more
 
 [DEV.md](DEV.md) covers building, signing and distributing TakaThere.
+
+## License
+
+TakaThere is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you share a modified version, you have to share your changes too.
