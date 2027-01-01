@@ -125,6 +125,13 @@ if [[ "$mode" == "app-store" ]]; then
   /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $team" "$entitlements"
 fi
 
+# downloaded files like the profile carry quarantine, which the app store refuses
+xattr -cr "$app" 2>/dev/null || true
+
+if [[ -n "$(xattr -rl "$app" 2>/dev/null | grep com.apple.quarantine)" ]]; then
+  fail "could not strip com.apple.quarantine from $app"
+fi
+
 if [[ "$sign" == "-" ]]; then
   codesign --force --sign - --entitlements "$entitlements" "$app"
 else
