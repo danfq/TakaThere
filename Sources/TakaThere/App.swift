@@ -1,30 +1,33 @@
 import AppKit
-import SwiftUI
 
 /**
  * today's coding time in the menu bar, live from takaweb
+ * a plain appkit entry point, since swiftui's lifecycle insists on a window the menu bar item never needs
  */
 @main
-struct TakaThereApp: App {
-    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-    @State private var stats = Stats()
+enum TakaThere {
+    @MainActor
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
 
-    var body: some Scene {
-        MenuBarExtra {
-            StatsView()
-                .environment(stats)
-        } label: {
-            MenuLabel(stats: stats)
+        // the app only keeps a weak reference to its delegate
+        withExtendedLifetime(delegate) {
+            app.delegate = delegate
+            app.run()
         }
-        .menuBarExtraStyle(.window)
     }
 }
 
 /**
- * keeps the app out of the dock, even when run without its bundle
+ * sets up the menu bar item and keeps the app out of the dock
  */
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var item: StatusItem?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        item = StatusItem(stats: Stats(), preferences: Preferences())
     }
 }

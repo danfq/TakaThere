@@ -91,7 +91,7 @@ struct MenuBar: View {
 
             Spacer()
 
-            MenuLabel(stats: stats)
+            MenuLabel(label: .current(stats, display: .both))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background((dark ? Color.white : .black).opacity(dark ? 0.22 : 0.1), in: .capsule)
@@ -114,6 +114,7 @@ struct MenuBar: View {
 struct Scene: View {
     let shot: Shot
     let stats: Stats
+    let preferences: Preferences
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -159,10 +160,13 @@ struct Scene: View {
                     .padding(14)
                     .frame(width: 320)
             } else {
-                StatsView(editing: false, span: shot.span)
+                StatsView()
             }
         }
         .environment(stats)
+        .environment(preferences)
+        .environment(\.accent, Theme.fallback.color(shot.dark ? .dark : .light))
+        .tint(Theme.fallback.color(shot.dark ? .dark : .light))
         .background(.regularMaterial, in: .rect(cornerRadius: 26))
         .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
     }
@@ -207,8 +211,11 @@ func run() {
         UserDefaults.standard.set("https://taka.example.com", forKey: "url")
 
         let stats = Stats(preview: snapshot)
+        // its own defaults, so screenshots never touch the app's preferences
+        let preferences = Preferences(defaults: UserDefaults(suiteName: "dev.danfq.takathere.screenshots")!)
+        preferences.span = shot.span
         window.appearance = NSAppearance(named: shot.dark ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: Scene(shot: shot, stats: stats))
+        window.contentView = NSHostingView(rootView: Scene(shot: shot, stats: stats, preferences: preferences))
         window.setFrameOrigin(.zero)
         app.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)

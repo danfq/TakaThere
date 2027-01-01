@@ -1,39 +1,13 @@
 import SwiftUI
 
 /**
- * ranges the breakdowns can show
- */
-enum Span: String, CaseIterable, Identifiable {
-    case today = "Today"
-    case week = "Week"
-    case month = "Month"
-
-    var id: String { rawValue }
-
-    /**
-     * this span's period in a snapshot
-     *
-     * @param ranges snapshot ranges
-     *
-     * @returns period
-     */
-    func period(in ranges: Ranges) -> Period {
-        switch self {
-        case .today: ranges.today
-        case .week: ranges.week
-        case .month: ranges.month
-        }
-    }
-}
-
-/**
  * the popover under the menu bar item
  */
 struct StatsView: View {
     @Environment(Stats.self) private var stats
-    // internal so just screenshots can open it on a range
+    @Environment(Preferences.self) private var preferences
+    // internal so just screenshots can open it on settings
     @State var editing = false
-    @State var span: Span?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -53,7 +27,6 @@ struct StatsView: View {
         }
         .padding(14)
         .frame(width: 320)
-        .tint(.taka)
     }
 
     /**
@@ -150,7 +123,7 @@ struct StatsView: View {
         let summary = snapshot.summary
         let week = snapshot.ranges.week.activity
         // days without coding yet start on the week
-        let selected = span ?? (summary.today > 0 ? .today : .week)
+        let selected = preferences.span ?? (summary.today > 0 ? .today : .week)
         let period = selected.period(in: snapshot.ranges)
 
         Divider()
@@ -169,7 +142,7 @@ struct StatsView: View {
             Spacer()
 
             // a segmented picker shows the pick in any window state, glass buttons only while focused
-            Picker("Range", selection: Binding(get: { selected }, set: { next in withAnimation(.smooth) { span = next } })) {
+            Picker("Range", selection: Binding(get: { selected }, set: { next in withAnimation(.smooth) { preferences.span = next } })) {
                 ForEach(Span.allCases) { option in
                     Text(option.rawValue).tag(option)
                 }
@@ -255,6 +228,8 @@ private struct Row: View {
  */
 private struct Ranking: View {
     @Environment(Stats.self) private var stats
+    @Environment(\.accent) private var accent
+    @Environment(Preferences.self) private var preferences
 
     let title: String
     let items: [Item]
@@ -282,7 +257,7 @@ private struct Ranking: View {
                             ZStack(alignment: .leading) {
                                 Capsule().fill(.quaternary)
                                 Capsule()
-                                    .fill(Color.taka.gradient)
+                                    .fill(accent.gradient)
                                     .frame(width: max(5, geometry.size.width * item.share))
                             }
                         }
