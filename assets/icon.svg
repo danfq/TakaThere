@@ -1,4 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d9488"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="TakaThere">
+  <title>TakaThere</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2330" />
+      <stop offset="1" stop-color="#0d1117" />
+    </linearGradient>
+  </defs>
+  <!-- macos icon grid, 824 on a 1024 canvas -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" />
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="#30363d" stroke-width="6" />
+  <!-- takaweb's heatmap T, in teal -->
+  <g transform="translate(100 100) scale(6.4375) translate(16 16)">
+    <rect x="0" y="0" width="28" height="28" rx="7" fill="#2dd4bf" fill-opacity="0.65" />
+    <rect x="34" y="0" width="28" height="28" rx="7" fill="#2dd4bf" />
+    <rect x="68" y="0" width="28" height="28" rx="7" fill="#2dd4bf" fill-opacity="0.8" />
+    <rect x="34" y="34" width="28" height="28" rx="7" fill="#2dd4bf" fill-opacity="0.9" />
+    <rect x="34" y="68" width="28" height="28" rx="7" fill="#2dd4bf" fill-opacity="0.7" />
+    <rect x="0" y="34" width="28" height="28" rx="7" fill="#30363d" />
+    <rect x="68" y="34" width="28" height="28" rx="7" fill="#30363d" />
+    <rect x="0" y="68" width="28" height="28" rx="7" fill="#30363d" />
+    <!-- live -->
+    <circle cx="82" cy="82" r="11" fill="#3fb950" />
+  </g>
 </svg>
