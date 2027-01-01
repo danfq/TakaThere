@@ -6,3 +6,4 @@ xcuserdata/
 .DS_Store
 /TakaThere.provisionprofile
 .asc/
+node_modules/

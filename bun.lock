@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "takathere",
+      "devDependencies": {
+        "@danfq/nextver": "^1.0.0",
+      },
+    },
+  },
+  "packages": {
+    "@danfq/nextver": ["@danfq/nextver@1.1.0", "", { "bin": { "nextver": "dist/cli.js" } }, "sha512-CUuWIaRYTnZ39W1rDAR0GOaLvHVUVLbB1iH/hvqhN6akAwiUC9MSEaufV6OZr+q9mFeD65+6c2RMtAJkSf8Vag=="],
+  }
+}

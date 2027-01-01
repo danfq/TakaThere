@@ -1,0 +1,17 @@
+{
+  "name": "takathere",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "DanFQ",
+    "email": "dan@danfq.dev",
+    "url": "https://danfq.dev"
+  },
+  "scripts": {
+    "release": "bun scripts/release.ts"
+  },
+  "devDependencies": {
+    "@danfq/nextver": "^1.0.0"
+  }
+}

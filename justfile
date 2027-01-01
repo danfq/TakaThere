@@ -4,7 +4,7 @@ app := "build/TakaThere.app"
 export TAKA_TEAM := env("TAKA_TEAM", "73H669GA5T")
 
 # notarytool keychain profile, created once with xcrun notarytool store-credentials
-notary := env("TAKA_NOTARY", "takathere")
+export TAKA_NOTARY := env("TAKA_NOTARY", "takathere")
 
 # list recipes
 default:
@@ -29,15 +29,14 @@ install: bundle
     cp -R {{app}} /Applications/
     open /Applications/TakaThere.app
 
-# sign with Developer ID, notarize and zip, for direct downloads
+# build the notarized dmg and pkg into build/, for direct downloads
+package:
+    scripts/package.sh
+
+# cut a release from main and publish the dmg and pkg on github releases, see DEV.md
 release:
-    scripts/bundle.sh developer-id
-    ditto -c -k --keepParent {{app}} build/TakaThere.zip
-    xcrun notarytool submit build/TakaThere.zip --keychain-profile {{notary}} --wait
-    xcrun stapler staple {{app}}
-    rm build/TakaThere.zip
-    ditto -c -k --keepParent {{app}} build/TakaThere.zip
-    @echo "notarized build/TakaThere.zip"
+    bun install --frozen-lockfile --silent
+    bun release
 
 # sign for the mac app store and package build/TakaThere.pkg
 appstore:
