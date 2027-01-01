@@ -58,13 +58,13 @@ struct SettingsForm: View {
                 }
 
                 Section(title: "Menu bar") {
-                    Row(label: "Show") {
-                        Picker("Show", selection: $preferences.display) {
-                            ForEach(MenuDisplay.allCases) { Text($0.label).tag($0) }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
+                    // segmented, a pop-up menu would close the popover it opens from
+                    Picker("Show", selection: $preferences.display) {
+                        ForEach(MenuDisplay.allCases) { Text($0.short).tag($0) }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
                 }
 
                 Section(title: "Appearance") {

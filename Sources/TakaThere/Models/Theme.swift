@@ -92,6 +92,15 @@ enum MenuDisplay: String, CaseIterable, Identifiable, Sendable {
         case .time: "Time only"
         }
     }
+
+    // fits a segmented control
+    var short: String {
+        switch self {
+        case .both: "Logo & time"
+        case .logo: "Logo"
+        case .time: "Time"
+        }
+    }
 }
 
 /**
