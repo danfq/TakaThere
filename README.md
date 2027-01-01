@@ -1,78 +1,66 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<div align="center">
+
+<img src="assets/icon.svg" alt="TakaThere logo" width="112" height="112" />
 
 # TakaThere
 
-Your [TakaWeb](https://github.com/danfq/TakaWeb) coding stats in the macOS menu bar, live.
+Your [TakaWeb](https://github.com/danfq/TakaWeb) coding stats, live in the macOS menu bar.
 
-The menu bar shows today's coding time, with a bolt while you are coding. Click it for the rest:
+[![macOS](https://img.shields.io/badge/macOS-14%2B-0d1117?style=flat-square&logo=apple&logoColor=white)](#requirements)
+[![Swift](https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white)](Package.swift)
+[![License](https://img.shields.io/github/license/danfq/takathere?style=flat-square&color=2ea043)](LICENSE)
 
-- Today, compared to yesterday, and what you are working on right now
-- Yesterday, this week, your streak and your daily average
-- Top projects and languages for today (or this week, before you start)
+</div>
 
-It follows TakaWeb's live stream, so new activity shows up as soon as your editor logs it. It also follows your dashboard settings: decimal hours, and **Hide private details** blurs project names.
+> [!NOTE]
+> TakaThere is an unofficial companion project. It is not made or endorsed by the TakaTime maintainers.
+
+TakaThere sits next to your clock and shows how much you have coded today. Click it for your streak, this week's total and where your time went, straight from your own TakaWeb server.
+
+## Features
+
+- **Live**: new activity shows up the moment your editor logs it, no refreshing.
+- **At a glance**: today's time in the menu bar, with a dot while you are coding.
+- **The numbers that matter**: yesterday, this week, your streak, your daily average, and your top projects and languages for today, this week or this month.
+- **Follows your settings**: decimal hours if you prefer them, and **Hide private details** blurs project names here too.
+- **Private by design**: it only talks to your server, with a token that can read your stats and nothing else. It collects nothing.
+- **At home on your Mac**: Liquid Glass on macOS 26, a native look on earlier versions, and no Dock icon.
 
 ## Requirements
 
-- macOS 14 or later, with Liquid Glass on macOS 26
-- A TakaWeb instance with read tokens (see [Read tokens](https://github.com/danfq/TakaWeb/blob/main/docs/guide.md#read-tokens))
+- macOS 14 or later
+- A TakaWeb instance with [read tokens](https://github.com/danfq/TakaWeb/blob/main/docs/guide.md#read-tokens)
 
-## Setup
+## Getting started
 
-1. In TakaWeb, create a read token: **Settings → Remote → Device tokens** with **Read only** on, or on the server:
+1. In TakaWeb, create a read token under **Settings → Remote → Device tokens**, with **Read only** turned on. Or, on the server:
 
    ```sh
    docker compose exec takaweb takaweb token create "menu bar" --read
    ```
 
-2. Build and install the app (needs Xcode or the Command Line Tools, and [just](https://github.com/casey/just)):
+2. Install TakaThere. It is on its way to the Mac App Store; until then, you can [build it yourself](DEV.md).
+3. Click the menu bar icon, enter your TakaWeb address and the token, and select **Save**.
 
-   ```sh
-   just install
-   ```
+## Everyday use
 
-3. Click the menu bar icon, enter your TakaWeb address and the token, and save.
+**Switch ranges** with **Today**, **Week** and **Month** above your top projects and languages.
 
-The address is kept in the app's preferences and the token in your login keychain. A read token can only follow your stats, and you can revoke it from TakaWeb at any time.
+**Change the server or token** from the gear button. Leave the token field empty to keep the one you have.
 
-## Privacy
+**Start at login** by turning on **Open at login** in the same place.
 
-TakaThere collects nothing. See the [privacy policy](PRIVACY.md).
+**Lost a Mac?** Revoke its token in TakaWeb, under **Settings → Remote → Device tokens**. It stops working right away.
 
-## Development
+## Good to know
 
-| Command         | What it does                                               |
-| :-------------- | :--------------------------------------------------------- |
-| `just dev`      | Run from source                                            |
-| `just test`     | Run the tests                                              |
-| `just bundle`   | Build `build/TakaThere.app`, signed with Apple Development |
-| `just install`  | Build, copy to `/Applications` and open it                 |
-| `just release`  | Sign with Developer ID, notarize and zip                   |
-| `just appstore` | Sign for the Mac App Store and package it                  |
+- Your TakaWeb address is kept in the app's preferences, and the token in your login keychain. Neither ever leaves your Mac, except to reach your own server. See the [privacy policy](PRIVACY.md).
+- Days start at midnight in your Mac's time zone.
 
-Builds are signed for the team in the `justfile`, or `TAKA_TEAM` when set, and fall back to ad hoc signing when there is no Apple Development certificate. The app runs in the App Sandbox in every build, so it behaves the same as the App Store version.
+## Learn more
 
-## Distribution
+[DEV.md](DEV.md) covers building, signing and distributing TakaThere.
 
-Each of these is a one-time setup on top of an Apple Developer Program membership.
+## License
 
-### Direct download
-
-1. Create a **Developer ID Application** certificate in Xcode → Settings → Accounts → Manage Certificates.
-2. Store notarization credentials in the keychain, using an [app-specific password](https://account.apple.com):
-
-   ```sh
-   xcrun notarytool store-credentials takathere --apple-id <your apple id> --team-id <team id>
-   ```
-
-3. Run `just release`. It notarizes the app and leaves `build/TakaThere.zip`, ready to share.
-
-### Mac App Store
-
-1. Create an **Apple Distribution** and a **Mac Installer Distribution** certificate in Xcode → Settings → Accounts → Manage Certificates.
-2. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources), register the App ID `dev.danfq.takathere` for macOS, then create a **Mac App Store Connect** provisioning profile for it.
-3. Save the profile as `TakaThere.provisionprofile` (ignored by git), or point `TAKA_PROFILE` at it.
-4. Create the app in [App Store Connect](https://appstoreconnect.apple.com) with the same bundle ID.
-5. Run `just appstore`, then upload `build/TakaThere.pkg` with [Transporter](https://apps.apple.com/app/transporter/id1450874784).
-
-The build number is the commit count, so every upload from a new commit is accepted.
+TakaThere is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you share a modified version, you have to share your changes too.
