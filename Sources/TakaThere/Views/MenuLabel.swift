@@ -1,23 +1,30 @@
 import SwiftUI
 
 /**
- * what sits in the menu bar, an icon and today's time
+ * what sits in the menu bar, the logo's T and today's time
  */
 struct MenuLabel: View {
     let stats: Stats
 
-    private var icon: String {
+    /**
+     * a warning symbol when something is off, nil shows the T
+     */
+    private var problem: String? {
         switch stats.state {
-        case .unconfigured: "clock.badge.questionmark"
+        case .unconfigured: "questionmark.circle"
         case .unauthorized: "exclamationmark.triangle"
-        case .offline: "clock.badge.exclamationmark"
-        case .connecting, .live: stats.isLive ? "bolt.fill" : "clock"
+        case .offline: "wifi.exclamationmark"
+        case .connecting, .live: nil
         }
     }
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: icon)
+            if let problem {
+                Image(systemName: problem)
+            } else {
+                Image(nsImage: Glyph.menuBar(live: stats.isLive))
+            }
 
             if let snapshot = stats.snapshot {
                 Text(stats.duration(snapshot.summary.today))
