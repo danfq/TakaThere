@@ -42,3 +42,14 @@ release:
 # sign for the mac app store and package build/TakaThere.pkg
 appstore:
     scripts/bundle.sh app-store
+
+# render the app store screenshots into build/screenshots
+# runs from the terminal, whose screen recording permission screencapture needs
+screenshots:
+    mkdir -p build
+    swiftc -D SCREENSHOTS -swift-version 5 -O -target arm64-apple-macos26 \
+        $(find Sources/TakaThere -name "*.swift" ! -name App.swift) scripts/screenshots/main.swift \
+        -o build/screenshots-renderer
+    build/screenshots-renderer build/screenshots
+    # app store connect refuses any alpha channel, even a fully opaque one
+    for png in build/screenshots/*.png; do sips -s format jpeg -s formatOptions 92 "$png" --out "${png%.png}.jpg" >/dev/null && rm "$png"; done

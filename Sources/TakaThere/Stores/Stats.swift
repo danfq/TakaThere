@@ -58,6 +58,18 @@ final class Stats {
         connect()
     }
 
+    #if SCREENSHOTS
+    /**
+     * a live looking store that never connects, for just screenshots
+     *
+     * @param snapshot stats to show
+     */
+    init(preview snapshot: Snapshot) {
+        self.snapshot = snapshot
+        state = .live
+    }
+    #endif
+
     /**
      * whether the latest log is recent enough to count as coding now
      */

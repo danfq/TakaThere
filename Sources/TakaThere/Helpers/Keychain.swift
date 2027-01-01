@@ -5,7 +5,12 @@ import Security
  * keeps the read token in the login keychain instead of user defaults
  */
 enum Keychain {
+    #if SCREENSHOTS
+    // never touches the real token, so screenshots cannot trigger a keychain prompt
+    private static let service = "dev.danfq.takathere.screenshots"
+    #else
     private static let service = "dev.danfq.takathere"
+    #endif
     private static let account = "token"
 
     private static var query: [String: Any] {
