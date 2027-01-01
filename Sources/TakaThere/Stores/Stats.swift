@@ -25,9 +25,10 @@ final class Stats {
     static let liveWindow: TimeInterval = 3 * 60
 
     /**
-     * wait before reconnecting after a drop
+     * wait before reconnecting, doubled after every failed try up to the longest
      */
-    private static let retry: Duration = .seconds(3)
+    private static let retry: Double = 3
+    private static let longestRetry: Double = 30
 
     private static let urlKey = "url"
 
@@ -39,6 +40,8 @@ final class Stats {
     private(set) var url: String = UserDefaults.standard.string(forKey: urlKey) ?? ""
 
     @ObservationIgnored private var task: Task<Void, Never>?
+    // failed tries in a row, drives the backoff
+    @ObservationIgnored private var failures = 0
     @ObservationIgnored private var clock: Timer?
     @ObservationIgnored private let decoder = JSONDecoder()
 
@@ -111,6 +114,9 @@ final class Stats {
         if !token.isEmpty { Keychain.setToken(token) }
 
         snapshot = nil
+        // a new address or token starts clean, old problems no longer apply
+        state = .connecting
+        failures = 0
         connect()
     }
 
@@ -127,6 +133,9 @@ final class Stats {
             return
         }
 
+        // a retry keeps showing the last problem, so the popover does not jump on every try
+        if state == .unconfigured || state == .unauthorized { state = .connecting }
+
         // days start where this mac is
         components.queryItems = [URLQueryItem(name: "tz", value: TimeZone.current.identifier)]
 
@@ -142,7 +151,7 @@ final class Stats {
 
                 if await !self.listen(request) { return }
 
-                try? await Task.sleep(for: Self.retry)
+                try? await Task.sleep(for: .seconds(self.delay))
             }
         }
     }
@@ -155,28 +164,61 @@ final class Stats {
      * @returns whether to reconnect
      */
     private func listen(_ request: URLRequest) async -> Bool {
-        if state != .live { state = .connecting }
-
         do {
             for try await event in EventStream.events(request) {
                 handle(event)
             }
 
-            state = .offline("Connection closed")
+            // a live stream that ends, say on a server restart, reconnects quietly first
+            if state != .live { fail("Connection closed") }
         } catch StreamError.status(401) {
             // a revoked or wrong token never starts working on its own
             state = .unauthorized
             return false
         } catch StreamError.status(let status) {
-            state = .offline("TakaWeb answered \(status)")
+            fail(Self.describe(status))
         } catch is CancellationError {
             return false
         } catch {
             if Task.isCancelled { return false }
-            state = .offline(error.localizedDescription)
+            fail(error.localizedDescription)
         }
 
         return true
+    }
+
+    /**
+     * how long to wait before the next try
+     */
+    private var delay: Double {
+        // a dropped live stream comes back right away, failures back off
+        failures == 0 ? 1 : min(Self.retry * pow(2, Double(failures - 1)), Self.longestRetry)
+    }
+
+    /**
+     * note a failed try
+     *
+     * @param reason what went wrong
+     */
+    private func fail(_ reason: String) {
+        failures += 1
+        state = .offline(reason)
+    }
+
+    /**
+     * a status code in words
+     *
+     * @param status http status
+     *
+     * @returns reason
+     */
+    private static func describe(_ status: Int) -> String {
+        switch status {
+        case 404: "No TakaWeb stream at this address"
+        case 429: "Too many connections, waiting"
+        case 500...599: "TakaWeb is unavailable right now"
+        default: "TakaWeb answered \(status)"
+        }
     }
 
     /**
@@ -195,13 +237,16 @@ final class Stats {
             }
             // status has the final say, a snapshot only proves the stream is up
             if state == .connecting { state = .live }
+            failures = 0
         case "settings":
             if let settings = try? decoder.decode(Settings.self, from: data) { self.settings = settings }
         case "status":
             let status = try? decoder.decode(ServerStatus.self, from: data)
 
             switch status?.state {
-            case "ready", nil: state = .live
+            case "ready", nil:
+                state = .live
+                failures = 0
             case "connecting": state = .connecting
             case "unsupported": state = .offline("MongoDB has to run as a replica set")
             case "unconfigured": state = .offline("TakaWeb has no MongoDB set up")
