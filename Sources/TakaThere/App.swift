@@ -1,16 +1,21 @@
 import AppKit
-import SwiftUI
 
 /**
  * today's coding time in the menu bar, live from takaweb
+ * a plain appkit entry point, since swiftui's lifecycle insists on a window the menu bar item never needs
  */
 @main
-struct TakaThereApp: App {
-    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+enum TakaThere {
+    @MainActor
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
 
-    // the menu bar item lives in the delegate, a scene is only here because swiftui needs one
-    var body: some Scene {
-        SwiftUI.Settings { EmptyView() }
+        // the app only keeps a weak reference to its delegate
+        withExtendedLifetime(delegate) {
+            app.delegate = delegate
+            app.run()
+        }
     }
 }
 
