@@ -31,8 +31,9 @@ enum Span: String, CaseIterable, Identifiable {
  */
 struct StatsView: View {
     @Environment(Stats.self) private var stats
-    @State private var editing = false
-    @State private var span: Span?
+    // internal so just screenshots can open it on a range
+    @State var editing = false
+    @State var span: Span?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -167,17 +168,15 @@ struct StatsView: View {
             Text("Top").font(.body)
             Spacer()
 
-            GlassGroup {
-                HStack(spacing: 6) {
-                    ForEach(Span.allCases) { option in
-                        Button(option.rawValue) {
-                            withAnimation(.smooth) { span = option }
-                        }
-                        .glassButton(selected: option == selected)
-                        .controlSize(.small)
-                    }
+            // a segmented picker shows the pick in any window state, glass buttons only while focused
+            Picker("Range", selection: Binding(get: { selected }, set: { next in withAnimation(.smooth) { span = next } })) {
+                ForEach(Span.allCases) { option in
+                    Text(option.rawValue).tag(option)
                 }
             }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
         }
 
         Ranking(title: "Projects", items: period.breakdown.project, sensitive: true)

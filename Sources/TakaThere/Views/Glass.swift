@@ -31,38 +31,20 @@ extension View {
      * a glass button, bordered before macOS 26
      *
      * @param prominent filled with the accent color, for the main action
-     * @param selected tinted, for the picked option in a group
      */
     @ViewBuilder
-    func glassButton(prominent: Bool = false, selected: Bool = false) -> some View {
+    func glassButton(prominent: Bool = false) -> some View {
         if #available(macOS 26, *) {
             if prominent {
                 buttonStyle(.glassProminent)
-            } else if selected {
-                buttonStyle(.glass(.regular.tint(.taka.opacity(0.45)).interactive()))
             } else {
-                buttonStyle(.glass)
+                // neutral labels, a tinted one turns black whenever the window loses focus
+                buttonStyle(.glass).foregroundStyle(.primary)
             }
-        } else if prominent || selected {
+        } else if prominent {
             buttonStyle(.borderedProminent)
         } else {
             buttonStyle(.bordered)
-        }
-    }
-}
-
-/**
- * lets glass buttons next to each other blend on macOS 26, a plain wrapper before it
- */
-struct GlassGroup<Content: View>: View {
-    var spacing: CGFloat = 6
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        if #available(macOS 26, *) {
-            GlassEffectContainer(spacing: spacing) { content }
-        } else {
-            content
         }
     }
 }
