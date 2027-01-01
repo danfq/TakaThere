@@ -1,4 +1,5 @@
 {
   "name": "TakaThere",
-  "subtitle": "Live coding stats, at a glance"
+  "subtitle": "Live coding stats, at a glance",
+  "privacyPolicyUrl": "https://github.com/danfq/takathere/blob/main/PRIVACY.md"
 }

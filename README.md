@@ -35,6 +35,10 @@ It follows TakaWeb's live stream, so new activity shows up as soon as your edito
 
 The address is kept in the app's preferences and the token in your login keychain. A read token can only follow your stats, and you can revoke it from TakaWeb at any time.
 
+## Privacy
+
+TakaThere collects nothing. See the [privacy policy](PRIVACY.md).
+
 ## Development
 
 | Command         | What it does                                               |
