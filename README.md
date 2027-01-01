@@ -67,7 +67,7 @@ Each of these is a one-time setup on top of an Apple Developer Program membershi
 
 1. Create an **Apple Distribution** and a **Mac Installer Distribution** certificate in Xcode → Settings → Accounts → Manage Certificates.
 2. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources), register the App ID `dev.danfq.takathere` for macOS, then create a **Mac App Store Connect** provisioning profile for it.
-3. Save the profile as `signing/AppStore.provisionprofile` (ignored by git), or point `TAKA_PROFILE` at it.
+3. Save the profile as `TakaThere.provisionprofile` (ignored by git), or point `TAKA_PROFILE` at it.
 4. Create the app in [App Store Connect](https://appstoreconnect.apple.com) with the same bundle ID.
 5. Run `just appstore`, then upload `build/TakaThere.pkg` with [Transporter](https://apps.apple.com/app/transporter/id1450874784).
 

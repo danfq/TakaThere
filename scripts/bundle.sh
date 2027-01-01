@@ -9,13 +9,13 @@
 #   app-store     signed with Apple Distribution and a provisioning profile, packaged for the mac app store
 #
 # TAKA_TEAM     team id, defaults to the one in the justfile
-# TAKA_PROFILE  mac app store provisioning profile, defaults to signing/AppStore.provisionprofile
+# TAKA_PROFILE  mac app store provisioning profile, defaults to TakaThere.provisionprofile
 
 set -euo pipefail
 
 mode="${1:-dev}"
 team="${TAKA_TEAM:?set TAKA_TEAM to your team id}"
-profile="${TAKA_PROFILE:-signing/AppStore.provisionprofile}"
+profile="${TAKA_PROFILE:-TakaThere.provisionprofile}"
 
 app="build/TakaThere.app"
 bundle_id="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Resources/Info.plist)"
