@@ -83,12 +83,12 @@ struct StatsView: View {
                     .font(.title3)
                     .frame(width: 30, height: 30)
             }
-            .buttonStyle(.glass)
+            .glassButton()
             .buttonBorderShape(.circle)
             .help("Settings")
         }
         .padding(12)
-        .glassEffect(.regular.tint(.taka.opacity(0.08)), in: .rect(cornerRadius: 18))
+        .card()
         .animation(.smooth, value: stats.snapshot?.summary.today)
     }
 
@@ -167,13 +167,13 @@ struct StatsView: View {
             Text("Top").font(.body)
             Spacer()
 
-            GlassEffectContainer(spacing: 6) {
+            GlassGroup {
                 HStack(spacing: 6) {
                     ForEach(Span.allCases) { option in
                         Button(option.rawValue) {
                             withAnimation(.smooth) { span = option }
                         }
-                        .buttonStyle(.glass(option == selected ? .regular.tint(.taka.opacity(0.45)).interactive() : .regular.interactive()))
+                        .glassButton(selected: option == selected)
                         .controlSize(.small)
                     }
                 }
@@ -193,7 +193,7 @@ struct StatsView: View {
                 Link(destination: dashboard) {
                     Label("Open dashboard", systemImage: "arrow.up.right")
                 }
-                .buttonStyle(.glass)
+                .glassButton()
             }
 
             Spacer()
@@ -204,7 +204,7 @@ struct StatsView: View {
                 Image(systemName: "power")
                     .frame(width: 18, height: 18)
             }
-            .buttonStyle(.glass)
+            .glassButton()
             .buttonBorderShape(.circle)
             .help("Quit TakaThere")
         }

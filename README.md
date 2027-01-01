@@ -14,7 +14,7 @@ It follows TakaWeb's live stream, so new activity shows up as soon as your edito
 
 ## Requirements
 
-- macOS 26 or later
+- macOS 14 or later, with Liquid Glass on macOS 26
 - A TakaWeb instance with read tokens (see [Read tokens](https://github.com/danfq/TakaWeb/blob/main/docs/guide.md#read-tokens))
 
 ## Setup

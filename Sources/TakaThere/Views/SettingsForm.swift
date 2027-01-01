@@ -36,13 +36,13 @@ struct SettingsForm: View {
                         Image(systemName: "xmark")
                             .frame(width: 30, height: 30)
                     }
-                    .buttonStyle(.glass)
+                    .glassButton()
                     .buttonBorderShape(.circle)
                     .help("Close")
                 }
             }
             .padding(12)
-            .glassEffect(.regular.tint(.taka.opacity(0.08)), in: .rect(cornerRadius: 18))
+            .card()
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Address").font(.caption).foregroundStyle(.secondary)
@@ -87,14 +87,14 @@ struct SettingsForm: View {
                     Image(systemName: "power")
                         .frame(width: 18, height: 18)
                 }
-                .buttonStyle(.glass)
+                .glassButton()
                 .buttonBorderShape(.circle)
                 .help("Quit TakaThere")
 
                 Spacer()
 
                 Button("Save", action: save)
-                    .buttonStyle(.glassProminent)
+                    .glassButton(prominent: true)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }

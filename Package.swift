@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "TakaThere",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
             name: "TakaThere",
